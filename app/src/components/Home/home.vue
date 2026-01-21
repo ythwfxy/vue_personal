@@ -1,8 +1,7 @@
 <template>
     <div>
         <!-- 背景图片 -->
-        <div class="bg-all">
-            <img id="bg" :src="bg_src">
+        <div class="bg-all" :style="{ background: bg_src }">
             <div class="cover"></div>
         </div>
         <!-- 图Biao区域 -->
@@ -121,16 +120,23 @@
             <div class="sing_show"><span id="sing">{{sing_show}}</span></div>
         </div>
         <!-- 其他：更换壁纸 -->
+        <WallpaperSelector 
+            :visible="wallpaperModal === 1" 
+            :wallpapers="wallpapers"
+            @close="wallpaperModal = -1"
+            @select="selectWallpaper"
+        />
 
     </div>
 </template>
 
 <script>
 import aplayer from "vue-aplayer";
-import img1 from './img/background2.jpg'
+import WallpaperSelector from './WallpaperSelector.vue'
 import { mapState } from 'vuex' 
 export default {
     name: 'Home',
+    components: { aplayer, WallpaperSelector },
     data() {
         return {
             nowTime: {
@@ -143,7 +149,15 @@ export default {
             eat: -1,
             sing: -1,
             sing_show:'你好',
-            bg_src:img1,
+            bg_src:'url(./img/background2.jpg)',
+            wallpaperModal: -1,
+            wallpapers: [
+                { name: '默认', src: 'url(./img/background2.jpg)', thumb: 'url(./img/background2.jpg)' },
+                { name: '渐变1', src: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', thumb: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
+                { name: '渐变2', src: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', thumb: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' },
+                { name: '渐变3', src: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)', thumb: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' },
+                { name: '渐变4', src: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)', thumb: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)' }
+            ],
             audio: [{
                 title: "枫",
                 artist: "周杰伦",
@@ -268,8 +282,12 @@ export default {
             }, 2000);
         },
         changeBac(){
-            var t=new Date().getTime()
-            this.bg_src=`https://api.ixiaowai.cn/api/api.php?t=${t}`
+            this.wallpaperModal = -this.wallpaperModal
+        },
+        selectWallpaper(wallpaper){
+            this.bg_src = wallpaper.src
+            this.wallpaperModal = -1
+            localStorage.setItem('selectedWallpaper', wallpaper.src)
         }
 
     },
@@ -277,6 +295,11 @@ export default {
         this.$store.dispatch('Onetalk')
         this.$store.dispatch('Weather')
         this.nowTimes()
+        // 从localStorage加载上次选择的壁纸
+        const savedWallpaper = localStorage.getItem('selectedWallpaper')
+        if (savedWallpaper) {
+            this.bg_src = savedWallpaper
+        }
 
     },
     beforeDestroy() {
@@ -371,19 +394,9 @@ p {
     width: 100%;
     height: calc(100% - 0px);
     transition: .25s;
-}
-
-#bg {
-    transform: scale(1);
-
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: opacity 1s, transform .25s, filter .25s;
-    backface-visibility: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .cover {
@@ -763,5 +776,17 @@ p {
 
 .choices_sing_block {
     display: flex !important;
+}
+
+
+
+/* 调整选择器按钮样式 */
+.choice {
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.3), rgba(0, 128, 255, 0.3));
+    transition: all 0.3s ease;
+}
+
+.choice:hover {
+    transform: scale(1.1);
 }
 </style>
