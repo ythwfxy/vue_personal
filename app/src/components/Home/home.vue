@@ -65,7 +65,7 @@
             <div class="second_row">
                 <div class="photo introduction item" @click="$router.push({name:'pict'})"><i class="iconfont icon-tupian"></i><span>图片</span></div>
                 <div class="friend introduction item" @click="$router.push({name:'study'})"><i class="iconfont icon-pengyou"></i><span>学习</span></div>
-                <div class="other introduction item" @click="changeBac"><i class="iconfont icon-qita"></i><span>其他</span></div>
+                <div class="other introduction item" @click="openWallpaperSelector"><i class="iconfont icon-qita"></i><span>其他</span></div>
             </div>
         </div>
         <!-- 音乐 -->
@@ -120,7 +120,13 @@
             <div class="com_close fixed-top" @click="sing = -1"><i class="iconfont icon-guanbi" id="close4"></i></div>
             <div class="sing_show"><span id="sing">{{sing_show}}</span></div>
         </div>
-        <!-- 其他：更换壁纸 -->
+        <!-- 壁纸选择器 -->
+        <wallpaper-selector 
+            :visible="wallpaperSelectorVisible" 
+            :wallpapers="wallpapers" 
+            @select="selectWallpaper" 
+            @close="closeWallpaperSelector"
+        />
 
     </div>
 </template>
@@ -129,8 +135,13 @@
 import aplayer from "vue-aplayer";
 import img1 from './img/background2.jpg'
 import { mapState } from 'vuex' 
+import WallpaperSelector from './WallpaperSelector.vue'
 export default {
     name: 'Home',
+    components: {
+        aplayer,
+        WallpaperSelector
+    },
     data() {
         return {
             nowTime: {
@@ -144,6 +155,14 @@ export default {
             sing: -1,
             sing_show:'你好',
             bg_src:img1,
+            wallpaperSelectorVisible: false,
+            wallpapers: [
+                'https://api.ixiaowai.cn/api/api.php?c=fengjing',
+                'https://api.ixiaowai.cn/api/api.php?c=dongman',
+                'https://api.ixiaowai.cn/api/api.php?c=yingshi',
+                'https://api.ixiaowai.cn/api/api.php?c=meinv',
+                'https://api.ixiaowai.cn/api/api.php?c=ziran'
+            ],
             audio: [{
                 title: "枫",
                 artist: "周杰伦",
@@ -270,10 +289,26 @@ export default {
         changeBac(){
             var t=new Date().getTime()
             this.bg_src=`https://api.ixiaowai.cn/api/api.php?t=${t}`
+        },
+        openWallpaperSelector(){
+            this.wallpaperSelectorVisible = true
+        },
+        closeWallpaperSelector(){
+            this.wallpaperSelectorVisible = false
+        },
+        selectWallpaper(wallpaper){
+            this.bg_src = wallpaper
+            localStorage.setItem('selectedWallpaper', wallpaper)
+            this.wallpaperSelectorVisible = false
         }
 
     },
     mounted() {
+        // 从localStorage加载保存的壁纸
+        const savedWallpaper = localStorage.getItem('selectedWallpaper')
+        if (savedWallpaper) {
+            this.bg_src = savedWallpaper
+        }
         this.$store.dispatch('Onetalk')
         this.$store.dispatch('Weather')
         this.nowTimes()
@@ -538,6 +573,23 @@ p {
     text-align: center;
     line-height: 75px;
     font-size: 17.6px;
+    transition: all 0.3s ease;
+}
+
+.item:hover {
+    transform: scale(1.05);
+}
+
+/* 选择器按钮特殊样式 */
+.choice {
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 100, 255, 0.2));
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.choice:hover {
+    transform: scale(1.1);
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.3), rgba(0, 100, 255, 0.3));
 }
 
 .mass span {
